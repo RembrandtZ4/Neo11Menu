@@ -138,6 +138,11 @@
       <default>false</default>
     </entry>
 
+    <entry name="settingsApp" type="Int">
+      <default>1</default>
+      <label>Settings button opens: 0 = KDE System Settings, 1 = Neo Settings (falls back to System Settings)</label>
+    </entry>
+
     <entry name="startAllApps" type="Bool">
       <default>true</default>
       <label>Show all apps on the start page below the pinned apps (like Windows 11)</label>

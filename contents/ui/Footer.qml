@@ -104,7 +104,9 @@ RowLayout{
         MouseArea {
             cursorShape: Qt.PointingHandCursor
             anchors.fill: parent
-            onClicked: executable.exec("systemsettings")
+            onClicked: executable.exec(Plasmoid.configuration.settingsApp === 1
+                                       ? "command -v neosettings >/dev/null && neosettings || systemsettings"
+                                       : "systemsettings")
         }
         icon.width: 24
         icon.height: 24
@@ -113,7 +115,7 @@ RowLayout{
         // Eigenes Infofenster – der Plasma-Tooltip erscheint je nach Plasma-Stil weiß
         NeoToolTip {
             delay: 600
-            text: i18n("Systemeinstellungen")
+            text: Plasmoid.configuration.settingsApp === 1 ? i18n("Einstellungen") : i18n("Systemeinstellungen")
         }
     }
 

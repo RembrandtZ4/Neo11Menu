@@ -682,7 +682,7 @@ PlasmaCore.Dialog {
             { name: "reboot",     icon: "system-reboot",       desc: i18n("Computer neu starten"),   cmd: "systemctl reboot" },
             { name: "shutdown",   icon: "system-shutdown",     desc: i18n("Computer herunterfahren"), cmd: "systemctl poweroff" },
             { name: "screenshot", icon: "spectacle",           desc: i18n("Bildschirmfoto aufnehmen"),      cmd: "spectacle --gui" },
-            { name: "settings",   icon: "preferences-system",  desc: i18n("Systemeinstellungen öffnen"),   cmd: "systemsettings" },
+            { name: "settings",   icon: "preferences-system",  desc: i18n("Systemeinstellungen öffnen"),   cmd: (Plasmoid.configuration.settingsApp === 1 ? "command -v neosettings >/dev/null && neosettings || systemsettings" : "systemsettings") },
             { name: "files",      icon: "system-file-manager", desc: i18n("Dateimanager öffnen"),      cmd: "dolphin" },
             { name: "terminal",   icon: "utilities-terminal",  desc: i18n("Ein Terminal öffnen"),        cmd: "konsole" },
             { name: "logout",     icon: "system-log-out",      desc: i18n("Abmelden"),                cmd: "loginctl terminate-user " + Qt.application.name }
@@ -993,7 +993,7 @@ PlasmaCore.Dialog {
                         { icon: "utilities-terminal",  tip: i18n("Terminal öffnen"),  cmd: "konsole" },
                         { icon: "system-file-manager", tip: i18n("Dateien öffnen"),     cmd: "dolphin" },
                         { icon: "accessories-calculator", tip: i18n("Rechner"),  cmd: "kcalc" },
-                        { icon: "preferences-system",  tip: i18n("Systemeinstellungen"), cmd: "systemsettings" }
+                        { icon: "preferences-system",  tip: i18n("Einstellungen"), cmd: (Plasmoid.configuration.settingsApp === 1 ? "command -v neosettings >/dev/null && neosettings || systemsettings" : "systemsettings") }
                     ]
 
                     delegate: PC3.ToolButton {

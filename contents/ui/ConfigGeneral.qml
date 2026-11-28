@@ -71,6 +71,7 @@ KCM.SimpleKCM {
     property alias cfg_openAnimation: openAnimationCb.checked
     property alias cfg_accentMode: accentModeCombo.currentIndex
     property alias cfg_startAllApps: startAllAppsCb.checked
+    property alias cfg_settingsApp: settingsAppCombo.currentIndex
     property alias cfg_startAllAppsRows: startAllAppsRows.value
     property alias cfg_weatherLocation: weatherLocationCombo.currentIndex
     property alias cfg_weatherLatitude: weatherLatitudeField.value
@@ -297,6 +298,12 @@ KCM.SimpleKCM {
         CheckBox {
             id: showQuickActionsCb
             text: i18n("Schnellaktionen anzeigen (Bildschirmfoto, Sperren, Terminal …)")
+        }
+
+        ComboBox {
+            id: settingsAppCombo
+            Kirigami.FormData.label: i18n("Einstellungen-Knopf öffnet:")
+            model: [i18n("KDE-Systemeinstellungen"), i18n("Neo Settings")]
         }
 
         ComboBox {

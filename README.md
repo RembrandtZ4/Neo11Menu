@@ -11,7 +11,7 @@ A Windows 11 style start menu for KDE Plasma 6 – a custom German version based
 ## Features
 
 - Own start button (3×3 tiles) with a Windows 11 style hover effect
-- Pinned apps; all apps as list, grid or by category
+- Pinned apps, and right below them **all apps as a list** like the new Windows 11 start menu (optional); the full “All apps” page as list, grid or by category
 - Folders via drag & drop
 - Recently used documents and apps
 - Search with calculator (`/calc 3*4`) and shell commands (`> command`, optional)
@@ -67,7 +67,7 @@ Ein Startmenü im Stil von Windows 11 für KDE Plasma 6 – eine eigene, deutsch
 ## Funktionen
 
 - Eigener Startbutton (3×3 Kacheln) mit Hover-Effekt im Stil von Windows 11
-- Angeheftete Apps, alle Apps als Liste, Raster oder nach Kategorien
+- Angeheftete Apps und direkt darunter **alle Apps als Liste** wie im neuen Windows-11-Startmenü (abschaltbar); die volle Seite „Alle Apps“ als Liste, Raster oder nach Kategorien
 - Ordner per Drag & Drop
 - Zuletzt verwendete Dokumente und Apps
 - Suche mit Rechner (`/calc 3*4`) und Shell-Befehlen (`> befehl`, optional)

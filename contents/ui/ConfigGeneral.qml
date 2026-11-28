@@ -70,6 +70,7 @@ KCM.SimpleKCM {
     property alias cfg_showWeather: showWeatherCb.checked
     property alias cfg_openAnimation: openAnimationCb.checked
     property alias cfg_accentMode: accentModeCombo.currentIndex
+    property alias cfg_startAllApps: startAllAppsCb.checked
     property alias cfg_weatherLocation: weatherLocationCombo.currentIndex
     property alias cfg_weatherLatitude: weatherLatitudeField.value
     property alias cfg_weatherLongitude: weatherLongitudeField.value
@@ -293,6 +294,11 @@ KCM.SimpleKCM {
             id: accentModeCombo
             Kirigami.FormData.label: i18n("Akzentfarbe:")
             model: [i18n("Neo11 Silber"), i18n("Akzentfarbe des Systems")]
+        }
+
+        CheckBox {
+            id: startAllAppsCb
+            text: i18n("Alle Apps auf der Startseite unter den angehefteten anzeigen (wie Windows 11)")
         }
 
         CheckBox {

@@ -146,6 +146,7 @@ PlasmaCore.Dialog {
         globalFavoritesGrid.currentIndex = -1;
         documentsGrid.currentIndex = -1;
         allAppsGrid.currentIndex = -1;
+        startAllAppsGrid.currentIndex = -1;
         rootItem.pinnedCurrentPage = 0;
         kicker.searchRunnerFilter = "all";
         folderContentPopup.visible = false;
@@ -323,7 +324,9 @@ PlasmaCore.Dialog {
                                              + (root.docsIconSize + Kirigami.Units.largeSpacing * 2) * 3
         readonly property int freedHeight: (Plasmoid.configuration.showRecentApps ? 0 : recentStripFull)
                                            + (Plasmoid.configuration.showRecentDocs ? 0 : docsBlockFull)
-        readonly property int extraPinnedRows: root.cellSizeHeight > 0 ? Math.floor(freedHeight / root.cellSizeHeight) : 0
+        // Wie Windows 11: unter den angehefteten Apps direkt die Liste aller Apps
+        readonly property bool startAll: Plasmoid.configuration.startAllApps
+        readonly property int extraPinnedRows: (!startAll && root.cellSizeHeight > 0) ? Math.floor(freedHeight / root.cellSizeHeight) : 0
         readonly property int pinnedRows: Plasmoid.configuration.numberRows + extraPinnedRows
         readonly property int leftoverHeight: freedHeight - extraPinnedRows * root.cellSizeHeight
 
@@ -1132,7 +1135,10 @@ PlasmaCore.Dialog {
                             globalFavoritesGrid.tryActivate(0, 0);
                         } else {
                             globalFavoritesGrid.focus = false;
-                            documentsGrid.tryActivate(0, 0);
+                            if (rootItem.startAll)
+                                startAllAppsGrid.tryActivate(0, 0);
+                            else
+                                documentsGrid.tryActivate(0, 0);
                         }
                     }
                     onKeyNavLeft: {
@@ -1396,9 +1402,11 @@ PlasmaCore.Dialog {
                         ? Kirigami.Units.iconSizes.medium + Kirigami.Units.largeSpacing * 3
                         : 0
 
-                    height: recentAppsStripHeight
-                          + (Plasmoid.configuration.showRecentDocs ? rootItem.docsBlockFull : 0)
-                          + rootItem.leftoverHeight
+                    height: rootItem.startAll
+                          ? rootItem.recentStripFull + rootItem.docsBlockFull
+                          : recentAppsStripHeight
+                            + (Plasmoid.configuration.showRecentDocs ? rootItem.docsBlockFull : 0)
+                            + rootItem.leftoverHeight
 
                     // Recently opened apps — horizontal icon strip
                     Item {
@@ -1508,8 +1516,8 @@ PlasmaCore.Dialog {
                         width: parent.width
                         height: butttonActionAllApps.implicitHeight
                         y: docsContainer.recentAppsStripHeight
-                        opacity: Plasmoid.configuration.showRecentDocs ? 1.0 : 0.0
-                        enabled: Plasmoid.configuration.showRecentDocs
+                        opacity: Plasmoid.configuration.showRecentDocs && !rootItem.startAll ? 1.0 : 0.0
+                        enabled: Plasmoid.configuration.showRecentDocs && !rootItem.startAll
 
                         Kirigami.Icon {
                             source: 'tag-recents'
@@ -1559,7 +1567,7 @@ PlasmaCore.Dialog {
                         cellHeight: docsIconSize + Kirigami.Units.largeSpacing * 2
                         iconSize: docsIconSize
                         clip: true
-                        visible: Plasmoid.configuration.showRecentDocs
+                        visible: Plasmoid.configuration.showRecentDocs && !rootItem.startAll
                         onKeyNavUp: {
                             globalFavoritesGrid.tryActivate(0, 0);
                             documentsGrid.focus = false;
@@ -1569,6 +1577,63 @@ PlasmaCore.Dialog {
                                 event.accepted = true;
                                 documentsGrid.focus = false;
                                 footerContent.forceActiveFocus();
+                            }
+                        }
+                    }
+
+                    // ── Alle Apps direkt auf der Startseite (wie Windows 11) ──
+                    Column {
+                        id: startAllAppsSection
+                        visible: rootItem.startAll
+                        y: docsContainer.recentAppsStripHeight
+                        width: parent.width
+                        height: docsContainer.height - docsContainer.recentAppsStripHeight
+                        spacing: Kirigami.Units.smallSpacing
+
+                        RowLayout {
+                            id: startAllAppsHeader
+                            width: parent.width
+                            height: butttonActionAllApps.implicitHeight
+
+                            Kirigami.Icon {
+                                source: 'application-menu'
+                                implicitHeight: Kirigami.Units.iconSizes.smallMedium
+                                implicitWidth: Kirigami.Units.iconSizes.smallMedium
+                            }
+
+                            PlasmaExtras.Heading {
+                                color: colorWithAlpha(Kirigami.Theme.textColor, 0.8)
+                                level: 5
+                                text: i18n("Alle Apps")
+                                Layout.leftMargin: Kirigami.Units.smallSpacing
+                                font.weight: Font.Bold
+                            }
+
+                            Item { Layout.fillWidth: true }
+                        }
+
+                        ItemGridView {
+                            id: startAllAppsGrid
+                            width: parent.width
+                            height: Math.max(cellHeight, parent.height - startAllAppsHeader.height - parent.spacing)
+                            itemColumns: 2
+                            dragEnabled: true
+                            dropEnabled: false
+                            verticalScrollBarPolicy: PC3.ScrollBar.AsNeeded
+                            cellWidth: width - Kirigami.Units.gridUnit
+                            cellHeight: root.iconSize + Kirigami.Units.gridUnit
+                            iconSize: root.iconSize
+                            clip: true
+                            onKeyNavUp: {
+                                startAllAppsGrid.focus = false;
+                                globalFavoritesGrid.tryActivate(0, 0);
+                            }
+                            Keys.onPressed: event => {
+                                if (event.key === Qt.Key_Tab) {
+                                    event.accepted = true;
+                                    startAllAppsGrid.focus = false;
+                                    footerContent.forceActiveFocus();
+                                }
                             }
                         }
                     }
@@ -2247,9 +2312,7 @@ PlasmaCore.Dialog {
         }
 
         // ── All Apps grid — activation dispatch ──────────────────────────────
-        Connections {
-            target: allAppsGrid
-            function onItemActivated(index, actionId, argument) {
+        function activateAllAppsEntry(index) {
                 if (index < 0 || index >= allAppsComboModel.count) return;
                 var entry = allAppsComboModel.get(index);
                 if (entry.itemType === "folder") {
@@ -2271,22 +2334,45 @@ PlasmaCore.Dialog {
                         }
                     }
                 }
+        }
+
+        Connections {
+            target: allAppsGrid
+            function onItemActivated(index, actionId, argument) {
+                rootItem.activateAllAppsEntry(index);
+            }
+        }
+
+        Connections {
+            target: startAllAppsGrid
+            function onItemActivated(index, actionId, argument) {
+                rootItem.activateAllAppsEntry(index);
             }
         }
 
         // ── All Apps grid: folder edit button dispatch ───────────────────────
-        Connections {
-            target: allAppsGrid
-            function onFolderEditRequested(index) {
+        function editAllAppsFolder(grid, index) {
                 if (index < 0 || index >= allAppsComboModel.count) return
                 var entry = allAppsComboModel.get(index)
                 if (!entry || entry.itemType !== "folder") return
-                var cols = Math.max(1, Math.floor(allAppsGrid.width / allAppsGrid.cellWidth))
+                var cols = Math.max(1, Math.floor(grid.width / grid.cellWidth))
                 var row = Math.floor(index / cols)
-                var itemY = row * allAppsGrid.cellHeight - allAppsGrid.contentY
-                var p = allAppsGrid.mapToItem(rootItem, allAppsGrid.width * 0.55,
-                                              itemY + allAppsGrid.cellHeight)
+                var itemY = row * grid.cellHeight - grid.contentY
+                var p = grid.mapToItem(rootItem, grid.width * 0.55, itemY + grid.cellHeight)
                 rootItem.openFolderAppPicker(entry.folderIdx, p.x, p.y)
+        }
+
+        Connections {
+            target: allAppsGrid
+            function onFolderEditRequested(index) {
+                rootItem.editAllAppsFolder(allAppsGrid, index)
+            }
+        }
+
+        Connections {
+            target: startAllAppsGrid
+            function onFolderEditRequested(index) {
+                rootItem.editAllAppsFolder(startAllAppsGrid, index)
             }
         }
 
@@ -3369,6 +3455,7 @@ PlasmaCore.Dialog {
         var allAppsRow = Plasmoid.configuration.showRecentDocs ? 2 : 1;
         sortedAppsModel.sourceModel = rootModel.modelForRow(allAppsRow);
         allAppsGrid.model = allAppsComboModel;
+        startAllAppsGrid.model = allAppsComboModel;
         rootItem.buildAllAppsCombo();
         if (Plasmoid.configuration.showRecentDocs) {
             documentsGrid.model = rootModel.modelForRow(1);

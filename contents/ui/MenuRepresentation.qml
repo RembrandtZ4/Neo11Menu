@@ -326,6 +326,10 @@ PlasmaCore.Dialog {
                                            + (Plasmoid.configuration.showRecentDocs ? 0 : docsBlockFull)
         // Wie Windows 11: unter den angehefteten Apps direkt die Liste aller Apps
         readonly property bool startAll: Plasmoid.configuration.startAllApps
+        // Höhe der App-Liste auf der Startseite – in den Einstellungen als Anzahl Zeilen wählbar
+        readonly property int startAllRowHeight: root.iconSize + Kirigami.Units.gridUnit
+        readonly property int startAllBlock: butttonActionAllApps.implicitHeight + Kirigami.Units.smallSpacing
+                                             + Math.max(1, Plasmoid.configuration.startAllAppsRows) * startAllRowHeight
         readonly property int extraPinnedRows: (!startAll && root.cellSizeHeight > 0) ? Math.floor(freedHeight / root.cellSizeHeight) : 0
         readonly property int pinnedRows: Plasmoid.configuration.numberRows + extraPinnedRows
         readonly property int leftoverHeight: freedHeight - extraPinnedRows * root.cellSizeHeight
@@ -1034,11 +1038,11 @@ PlasmaCore.Dialog {
             width: rootItem.widthComputed / 0.1
             height: (root.cellSizeHeight * Plasmoid.configuration.numberRows)
                   + (topRow.height * 2)
-                  + ((docsIconSize + Kirigami.Units.largeSpacing) * 5)
+                  + (rootItem.startAll ? rootItem.startAllBlock : ((docsIconSize + Kirigami.Units.largeSpacing) * 5))
                   + (3 * Kirigami.Units.largeSpacing)
                   + Kirigami.Units.gridUnit
                   + Kirigami.Units.largeSpacing * 2
-                  + rootItem.recentStripFull
+                  + (rootItem.startAll ? docsContainer.recentAppsStripHeight : rootItem.recentStripFull)
                   + (rootItem.pinnedFoldersData.length > 0
                      ? (Math.ceil(rootItem.pinnedFoldersData.length / Math.max(1, Plasmoid.configuration.numberColumns)) * root.cellSizeHeight + Kirigami.Units.largeSpacing * 2)
                      : 0)
@@ -1403,7 +1407,7 @@ PlasmaCore.Dialog {
                         : 0
 
                     height: rootItem.startAll
-                          ? rootItem.recentStripFull + rootItem.docsBlockFull
+                          ? recentAppsStripHeight + rootItem.startAllBlock
                           : recentAppsStripHeight
                             + (Plasmoid.configuration.showRecentDocs ? rootItem.docsBlockFull : 0)
                             + rootItem.leftoverHeight
@@ -1621,7 +1625,7 @@ PlasmaCore.Dialog {
                             dropEnabled: false
                             verticalScrollBarPolicy: PC3.ScrollBar.AsNeeded
                             cellWidth: width - Kirigami.Units.gridUnit
-                            cellHeight: root.iconSize + Kirigami.Units.gridUnit
+                            cellHeight: rootItem.startAllRowHeight
                             iconSize: root.iconSize
                             clip: true
                             onKeyNavUp: {

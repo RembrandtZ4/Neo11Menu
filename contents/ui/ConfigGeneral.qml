@@ -71,6 +71,7 @@ KCM.SimpleKCM {
     property alias cfg_openAnimation: openAnimationCb.checked
     property alias cfg_accentMode: accentModeCombo.currentIndex
     property alias cfg_startAllApps: startAllAppsCb.checked
+    property alias cfg_startAllAppsRows: startAllAppsRows.value
     property alias cfg_weatherLocation: weatherLocationCombo.currentIndex
     property alias cfg_weatherLatitude: weatherLatitudeField.value
     property alias cfg_weatherLongitude: weatherLongitudeField.value
@@ -236,6 +237,14 @@ KCM.SimpleKCM {
             from: 1
             to: 15
             Kirigami.FormData.label: i18n("Anzahl der Zeilen")
+        }
+
+        SpinBox{
+            id: startAllAppsRows
+            from: 1
+            to: 20
+            enabled: startAllAppsCb.checked
+            Kirigami.FormData.label: i18n("Zeilen der App-Liste auf der Startseite")
         }
 
         Item {

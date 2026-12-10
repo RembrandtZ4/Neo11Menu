@@ -290,7 +290,6 @@ PlasmaCore.Dialog {
         transform: Translate {
             id: openSlide
         }
-        clip: true
 
         ParallelAnimation {
             id: openAnimation

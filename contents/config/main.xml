@@ -26,10 +26,6 @@
     <entry name="floatingGap" type="Int">
       <default>8</default>
     </entry>
-    <entry name="floatingSlide" type="Bool">
-      <label>Schwebendes Menü fährt beim Öffnen hoch</label>
-      <default>true</default>
-    </entry>
     <entry name="showFrequencyDot" type="Bool">
       <label>Häufig benutzte angeheftete Apps mit Punkt markieren</label>
       <default>false</default>

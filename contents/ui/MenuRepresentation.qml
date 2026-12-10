@@ -3524,8 +3524,9 @@ PlasmaCore.Dialog {
 
     // Beim Plasma-Start schon vorbereiten (Daten, Kategorien, Taskleisten-Pins) – so muss der erste
     // Klick auf den Startknopf nicht mehr alles laden
-    Timer {
-        id: preloadTimer
+    // als Eigenschaft: PlasmaCore.Dialog nimmt keine freien Kind-Objekte an (ein direktes Timer-Kind
+    // hat in 1.6.4 das ganze Menü am Laden gehindert)
+    property Timer preloadTimer: Timer {
         interval: 2500
         onTriggered: {
             rootItem.loadFolders();

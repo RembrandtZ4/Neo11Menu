@@ -21,7 +21,7 @@
     </entry>
     <entry name="floatingMenu" type="Bool">
       <label>Menü schwebt mit Abstand zur Leiste (alle Ecken rund)</label>
-      <default>true</default>
+      <default>false</default>
     </entry>
     <entry name="floatingGap" type="Int">
       <default>8</default>

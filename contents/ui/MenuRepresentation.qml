@@ -39,8 +39,10 @@ PlasmaCore.Dialog {
 
     objectName: "popupWindow"
     flags: Qt.WindowStaysOnTopHint
+    // Schwebend (wie Windows 11): Plasma zeichnet dann alle vier Ecken rund. Liegt das Menü an der
+    // Leiste an (BottomEdge), schaltet Plasma die Kante zur Leiste ab – unten wirkte es abgeschnitten.
     location: {
-        if (Plasmoid.configuration.displayPosition === 1)
+        if (Plasmoid.configuration.displayPosition === 1 || Plasmoid.configuration.floatingMenu)
             return PlasmaCore.Types.Floating;
         else if (Plasmoid.configuration.displayPosition === 2)
             return PlasmaCore.Types.BottomEdge;
@@ -102,17 +104,20 @@ PlasmaCore.Dialog {
             x = pos.x;
             y = pos.y;
             reset();
-            rootItem.loadFolders();
-            rootItem.loadAllAppsFolders();
-            rootItem.loadLaunchCounts();
-            if (Plasmoid.configuration.allAppsViewMode === 2) {
-                ensureCategoryModel();
-            }
-            if (weatherCard) {
-                weatherCard.updateWeather();
-            }
-            root.refreshTaskbarPins();
             rootItem.playOpenAnimation();
+            // Erst zeigen, dann nachladen: beim ersten Öffnen lag das alles vor dem ersten Bild
+            Qt.callLater(function() {
+                rootItem.loadFolders();
+                rootItem.loadAllAppsFolders();
+                rootItem.loadLaunchCounts();
+                if (Plasmoid.configuration.allAppsViewMode === 2) {
+                    ensureCategoryModel();
+                }
+                if (weatherCard) {
+                    weatherCard.updateWeather();
+                }
+                root.refreshTaskbarPins();
+            });
         } else {
             view.currentIndex = 0;
         }
@@ -162,6 +167,8 @@ PlasmaCore.Dialog {
         var screen = Qt.rect(screenAvail.x + screenGeom.x, screenAvail.y + screenGeom.y, screenAvail.width, screenAvail.height);
 
         var offset = Kirigami.Units.smallSpacing;
+        // Abstand zur Leiste, wenn das Menü schwebt
+        var gap = Plasmoid.configuration.floatingMenu ? Plasmoid.configuration.floatingGap : 0;
 
         // Fall back to bottom-left of screen area when the applet is on the desktop or floating.
         var x = offset;
@@ -179,17 +186,17 @@ PlasmaCore.Dialog {
             horizMidPoint = screen.x + (screen.width / 2);
             vertMidPoint = screen.y + (screen.height / 2);
             x = horizMidPoint - width / 2;
-            y = screen.y + screen.height - height - offset - panelSvg.margins.top;
+            y = screen.y + screen.height - height - offset - panelSvg.margins.top - gap;
         } else if (Plasmoid.location === PlasmaCore.Types.BottomEdge) {
             horizMidPoint = screen.x + (screen.width / 2);
             appletTopLeft = parent.mapToGlobal(0, 0);
-            x = (appletTopLeft.x < horizMidPoint) ? screen.x + offset : (screen.x + screen.width) - width - offset;
-            y = screen.y + screen.height - height - offset - panelSvg.margins.top;
+            x = (appletTopLeft.x < horizMidPoint) ? screen.x + offset + gap : (screen.x + screen.width) - width - offset - gap;
+            y = screen.y + screen.height - height - offset - panelSvg.margins.top - gap;
         } else if (Plasmoid.location === PlasmaCore.Types.TopEdge) {
             horizMidPoint = screen.x + (screen.width / 2);
             var appletBottomLeft = parent.mapToGlobal(0, parent.height);
-            x = (appletBottomLeft.x < horizMidPoint) ? screen.x + offset : (screen.x + screen.width) - width - offset;
-            y = screen.y + panelSvg.margins.bottom + offset;
+            x = (appletBottomLeft.x < horizMidPoint) ? screen.x + offset + gap : (screen.x + screen.width) - width - offset - gap;
+            y = screen.y + panelSvg.margins.bottom + offset + gap;
         } else if (Plasmoid.location === PlasmaCore.Types.LeftEdge) {
             vertMidPoint = screen.y + (screen.height / 2);
             appletTopLeft = parent.mapToGlobal(0, 0);
@@ -3515,9 +3522,26 @@ PlasmaCore.Dialog {
         letterScrollAnim.start();
     }
 
+    // Beim Plasma-Start schon vorbereiten (Daten, Kategorien, Taskleisten-Pins) – so muss der erste
+    // Klick auf den Startknopf nicht mehr alles laden
+    Timer {
+        id: preloadTimer
+        interval: 2500
+        onTriggered: {
+            rootItem.loadFolders();
+            rootItem.loadAllAppsFolders();
+            rootItem.loadLaunchCounts();
+            if (Plasmoid.configuration.allAppsViewMode === 2) {
+                ensureCategoryModel();
+            }
+            root.refreshTaskbarPins();
+        }
+    }
+
     Component.onCompleted: {
         rootModel.refreshed.connect(setModels);
         reset();
         rootModel.refresh();
+        preloadTimer.start();
     }
 }

@@ -5,6 +5,7 @@
 */
 
 import QtQuick
+import org.kde.plasma.plasmoid
 
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 import org.kde.plasma.core as PlasmaCore
@@ -249,7 +250,7 @@ Item {
             if (typeof entry === "number") return entry;
             return entry.total || 0;
         }
-        visible: !isFolderItem && !isIndented && useCount >= 3 && !rootItem.ctrlHeld
+        visible: Plasmoid.configuration.showFrequencyDot && !isFolderItem && !isIndented && useCount >= 3 && !rootItem.ctrlHeld
         width: Kirigami.Units.smallSpacing + 2
         height: width
         radius: width / 2

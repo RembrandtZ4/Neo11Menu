@@ -53,6 +53,9 @@ KCM.SimpleKCM {
     property alias cfg_numberRows: numberRows.value
 
     property alias cfg_labels2lines: labels2lines.checked
+    property alias cfg_floatingMenu: floatingMenuCb.checked
+    property alias cfg_floatingGap: floatingGapSpin.value
+    property alias cfg_showFrequencyDot: showFrequencyDotCb.checked
 
     property alias cfg_appsIconSize: appsIconSize.currentIndex
     property alias cfg_docsIconSize: docsIconSize.currentIndex
@@ -215,6 +218,29 @@ KCM.SimpleKCM {
                 i18n("Mitte unten"),
             ]
             //onActivated: cfg_displayPosition = currentIndex
+        }
+
+        CheckBox {
+            id: floatingMenuCb
+            text: i18n("Schwebend mit Abstand zur Leiste (alle Ecken rund, wie Windows 11)")
+        }
+
+        RowLayout {
+            Kirigami.FormData.label: i18n("Abstand zur Leiste:")
+            enabled: floatingMenuCb.checked
+            SpinBox {
+                id: floatingGapSpin
+                from: 0
+                to: 40
+            }
+            Label {
+                text: i18n("px")
+            }
+        }
+
+        CheckBox {
+            id: showFrequencyDotCb
+            text: i18n("Häufig benutzte angeheftete Apps mit Punkt markieren")
         }
 
 

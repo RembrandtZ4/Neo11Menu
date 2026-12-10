@@ -19,6 +19,17 @@
       <label>Position.</label>
       <default>2</default>
     </entry>
+    <entry name="floatingMenu" type="Bool">
+      <label>Menü schwebt mit Abstand zur Leiste (alle Ecken rund)</label>
+      <default>true</default>
+    </entry>
+    <entry name="floatingGap" type="Int">
+      <default>8</default>
+    </entry>
+    <entry name="showFrequencyDot" type="Bool">
+      <label>Häufig benutzte angeheftete Apps mit Punkt markieren</label>
+      <default>false</default>
+    </entry>
 
     <entry name="icon" type="String">
       <default>start-here-kde</default>

@@ -290,15 +290,21 @@ PlasmaCore.Dialog {
         transform: Translate {
             id: openSlide
         }
+        clip: true
 
         ParallelAnimation {
             id: openAnimation
             NumberAnimation {
                 target: openSlide
                 property: "y"
-                from: (root.location === PlasmaCore.Types.TopEdge ? -1 : 1) * Kirigami.Units.gridUnit * 1.5
+                // Schwebend gibt es kein Hochgleiten von KWin (das braucht eine Kante) – dann gleitet der
+                // Inhalt selbst deutlich von unten herein (das Fenster schneidet ihn unten ab)
+                from: (root.location === PlasmaCore.Types.TopEdge ? -1 : 1)
+                      * (root.location === PlasmaCore.Types.Floating
+                         ? Math.min(rootItem.height * 0.35, Kirigami.Units.gridUnit * 10)
+                         : Kirigami.Units.gridUnit * 1.5)
                 to: 0
-                duration: 260
+                duration: root.location === PlasmaCore.Types.Floating ? 320 : 260
                 easing.type: Easing.OutCubic
             }
             NumberAnimation {

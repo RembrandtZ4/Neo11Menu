@@ -98,11 +98,35 @@ PlasmaCore.Dialog {
             kicker.searchRunnerFilter = "all";
         }
     }
+    // Schwebend: KWin lässt nur anliegende Popups hochgleiten – darum fährt hier das ganze Fenster
+    // (mit Rahmen, runden Ecken und Unschärfe) selbst ein Stück hoch
+    readonly property bool windowSlide: location === PlasmaCore.Types.Floating
+                                        && Plasmoid.configuration.floatingSlide
+                                        && Plasmoid.configuration.displayPosition !== 1
+                                        && Kirigami.Units.longDuration > 0
+    property NumberAnimation windowSlideAnim: NumberAnimation {
+        target: root
+        property: "y"
+        duration: 240
+        easing.type: Easing.OutCubic
+    }
+
     onVisibleChanged: {
         if (visible) {
             var pos = popupPosition(width, height);
             x = pos.x;
-            y = pos.y;
+            if (windowSlide) {
+                var dist = Plasmoid.configuration.floatingGap + Kirigami.Units.gridUnit * 3;
+                if (Plasmoid.location === PlasmaCore.Types.TopEdge) {
+                    dist = -dist;
+                }
+                y = pos.y + dist;
+                windowSlideAnim.from = pos.y + dist;
+                windowSlideAnim.to = pos.y;
+                windowSlideAnim.restart();
+            } else {
+                y = pos.y;
+            }
             reset();
             rootItem.playOpenAnimation();
             // Erst zeigen, dann nachladen: beim ersten Öffnen lag das alles vor dem ersten Bild
@@ -127,7 +151,11 @@ PlasmaCore.Dialog {
         if (visible) {
             var pos = popupPosition(width, height);
             x = pos.x;
-            y = pos.y;
+            if (windowSlideAnim.running) {
+                windowSlideAnim.to = pos.y;
+            } else {
+                y = pos.y;
+            }
         }
     }
 
@@ -298,12 +326,14 @@ PlasmaCore.Dialog {
                 property: "y"
                 // Schwebend gibt es kein Hochgleiten von KWin (das braucht eine Kante) – dann gleitet der
                 // Inhalt selbst deutlich von unten herein (das Fenster schneidet ihn unten ab)
+                // Fährt das Fenster selbst hoch, gleitet der Inhalt nur ein kleines Stück mit; sonst
+                // gleitet schwebend der Inhalt allein deutlich von unten herein
                 from: (root.location === PlasmaCore.Types.TopEdge ? -1 : 1)
-                      * (root.location === PlasmaCore.Types.Floating
+                      * (root.location === PlasmaCore.Types.Floating && !root.windowSlide
                          ? Math.min(rootItem.height * 0.35, Kirigami.Units.gridUnit * 10)
                          : Kirigami.Units.gridUnit * 1.5)
                 to: 0
-                duration: root.location === PlasmaCore.Types.Floating ? 320 : 260
+                duration: root.location === PlasmaCore.Types.Floating && !root.windowSlide ? 320 : 260
                 easing.type: Easing.OutCubic
             }
             NumberAnimation {

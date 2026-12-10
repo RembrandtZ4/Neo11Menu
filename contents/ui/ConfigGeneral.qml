@@ -55,6 +55,7 @@ KCM.SimpleKCM {
     property alias cfg_labels2lines: labels2lines.checked
     property alias cfg_floatingMenu: floatingMenuCb.checked
     property alias cfg_floatingGap: floatingGapSpin.value
+    property alias cfg_floatingSlide: floatingSlideCb.checked
     property alias cfg_showFrequencyDot: showFrequencyDotCb.checked
 
     property alias cfg_appsIconSize: appsIconSize.currentIndex
@@ -236,6 +237,12 @@ KCM.SimpleKCM {
             Label {
                 text: i18n("px")
             }
+        }
+
+        CheckBox {
+            id: floatingSlideCb
+            enabled: floatingMenuCb.checked
+            text: i18n("Beim Öffnen hochfahren (ganzes Menü, experimentell)")
         }
 
         CheckBox {
